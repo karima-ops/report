@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奥特曼节点萤火商单数据报告</title>
+<style>
+:root {
+  --bg:#f5f6fa; --card:#fff; --ink:#1a1d2e; --sub:#7a8194;
+  --accent:#4f5bff; --accent2:#8b5cf6; --gold:#ffb020;
+  --red:#ff4757; --line:#eef0f6;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 24px 60px; }
+
+/* 顶部 */
+.hero { background:linear-gradient(135deg,#4f5bff 0%,#8b5cf6 55%,#d946ef 100%); color:#fff; padding:56px 0 88px; position:relative; overflow:hidden; }
+.hero::after { content:''; position:absolute; right:-80px; top:-80px; width:320px; height:320px; border-radius:50%; background:rgba(255,255,255,.08); }
+.hero::before { content:''; position:absolute; right:60px; bottom:-120px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.06); }
+.hero .wrap { position:relative; z-index:2; }
+.hero-tag { display:inline-block; background:rgba(255,255,255,.18); padding:6px 14px; border-radius:20px; font-size:13px; margin-bottom:16px; backdrop-filter:blur(4px); }
+.hero h1 { font-size:38px; font-weight:700; letter-spacing:1px; margin-bottom:12px; }
+.hero p { font-size:16px; opacity:.9; }
+
+/* 汇总卡片 */
+.summary { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:-52px; position:relative; z-index:5; }
+.sum-card { background:var(--card); border-radius:16px; padding:24px; box-shadow:0 8px 30px rgba(30,35,80,.08); transition:.25s; }
+.sum-card:hover { transform:translateY(-4px); box-shadow:0 14px 40px rgba(30,35,80,.14); }
+.sum-label { font-size:13px; color:var(--sub); margin-bottom:8px; }
+.sum-value { font-size:30px; font-weight:700; letter-spacing:-.5px; }
+.sum-value .unit { font-size:15px; color:var(--sub); font-weight:500; margin-left:2px; }
+.sum-accent { color:var(--accent); }
+.sum-accent2 { color:var(--accent2); }
+.sum-gold { color:var(--gold); }
+.sum-red { color:var(--red); }
+
+/* 章节 */
+.section { margin-top:48px; }
+.sec-head { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+.sec-num { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#4f5bff,#8b5cf6); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; }
+.sec-head h2 { font-size:24px; font-weight:700; }
+
+/* 爆款 */
+.bk-group { margin-bottom:32px; }
+.bk-group-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.plat-badge { color:#fff; padding:5px 16px; border-radius:8px; font-weight:600; font-size:14px; }
+.bk-group-count { color:var(--sub); font-size:14px; }
+.bk-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+.bk-item { display:flex; gap:14px; background:var(--card); border-radius:14px; padding:18px; text-decoration:none; color:var(--ink); box-shadow:0 4px 18px rgba(30,35,80,.06); transition:.2s; align-items:center; }
+.bk-item:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(30,35,80,.12); }
+.bk-rank { width:36px; height:36px; border-radius:10px; background:#f0f1f8; color:var(--accent); font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.bk-body { min-width:0; }
+.bk-title { font-weight:600; font-size:15px; line-height:1.45; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; margin-bottom:8px; }
+.bk-meta { display:flex; align-items:center; gap:14px; font-size:13px; color:var(--sub); }
+.bk-author { color:#5a5f72; font-weight:500; }
+.bk-play { color:var(--accent); font-weight:600; }
+
+/* 表格 */
+.table-card { background:var(--card); border-radius:16px; box-shadow:0 6px 24px rgba(30,35,80,.07); overflow:hidden; }
+.toolbar { display:flex; gap:12px; align-items:center; padding:20px 24px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.search-box { flex:1; min-width:200px; position:relative; }
+.search-box input { width:100%; padding:11px 16px 11px 40px; border:1.5px solid var(--line); border-radius:10px; font-size:14px; outline:none; transition:.2s; }
+.search-box input:focus { border-color:var(--accent); }
+.search-box .icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#b0b5c5; }
+.filter-tags { display:flex; gap:8px; flex-wrap:wrap; }
+.filter-tags button { padding:8px 16px; border:1.5px solid var(--line); background:#fff; border-radius:20px; font-size:13px; cursor:pointer; color:var(--sub); transition:.2s; }
+.filter-tags button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+table { width:100%; border-collapse:collapse; }
+thead th { text-align:left; padding:14px 20px; font-size:13px; color:var(--sub); background:#fafbfd; border-bottom:1px solid var(--line); font-weight:600; white-space:nowrap; }
+tbody td { padding:14px 20px; border-bottom:1px solid var(--line); font-size:14px; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:#f8f9ff; }
+.rank-cell { color:var(--sub); font-weight:600; width:50px; }
+.rank-cell.top { color:var(--gold); }
+.name-cell { font-weight:600; }
+.num-cell { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cpm-cell { color:var(--accent2); font-weight:600; }
+.mini-tag { display:inline-block; color:#fff; padding:2px 10px; border-radius:6px; font-size:11px; margin-right:4px; font-weight:500; }
+
+.footer { text-align:center; margin-top:56px; color:#b0b5c5; font-size:13px; }
+
+@media (max-width:860px) {
+  .summary { grid-template-columns:repeat(2,1fr); }
+  .bk-grid { grid-template-columns:1fr; }
+  .hero h1 { font-size:28px; }
+  table { display:block; overflow-x:auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="hero-tag">🪄 萤火商单 · 数据报告</span>
+    <h1>奥特曼节点萤火商单数据</h1>
+    <p>商单投放效果全览 · 爆款内容榜单 · 作者明细</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="summary">
+    <div class="sum-card"><div class="sum-label">参与作者数量</div><div class="sum-value sum-accent">38<span class="unit">位</span></div></div>
+    <div class="sum-card"><div class="sum-label">产出内容条数</div><div class="sum-value sum-accent2">161<span class="unit">条</span></div></div>
+    <div class="sum-card"><div class="sum-label">整体播放量</div><div class="sum-value sum-gold">1.92亿+</div></div>
+    <div class="sum-card"><div class="sum-label">整体互动量</div><div class="sum-value sum-gold">870w+</div></div>
+    <div class="sum-card"><div class="sum-label">爆款内容</div><div class="sum-value sum-red">24<span class="unit">条</span></div></div>
+    <div class="sum-card"><div class="sum-label">消耗金额</div><div class="sum-value sum-accent">¥1,442,311.46</div></div>
+    <div class="sum-card"><div class="sum-label">CPM（千次曝光成本）</div><div class="sum-value sum-accent2">7.49</div></div>
+    <div class="sum-card"><div class="sum-label">平均单条播放</div><div class="sum-value sum-red">约119w</div></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div class="sec-num">01</div><h2>爆款内容榜单</h2></div>
+    
+    <div class="bk-group">
+        <div class="bk-group-head"><span class="plat-badge" style="background:#161823">抖音</span><span class="bk-group-count">4 条爆款</span></div>
+        <div class="bk-grid">
+        <a class="bk-item" href="https://www.douyin.com/video/7662909731727478025" target="_blank" rel="noopener">
+            <div class="bk-rank">1</div>
+            <div class="bk-body">
+                <div class="bk-title" title="闪耀迪迦做出来了！墨子迪迦联动空降国服！">闪耀迪迦做出来了！墨子迪迦联动空降国服！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">猫萌</span>
+                    <span class="bk-play">▶ 1906.9w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.douyin.com/6twpOOx6WBs/" target="_blank" rel="noopener">
+            <div class="bk-rank">2</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦皮肤上线后现状…">迪迦皮肤上线后现状…</div>
+                <div class="bk-meta">
+                    <span class="bk-author">公爵</span>
+                    <span class="bk-play">▶ 1697.0w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.douyin.com/video/7665291987763380322" target="_blank" rel="noopener">
+            <div class="bk-rank">3</div>
+            <div class="bk-body">
+                <div class="bk-title" title="在巅峰赛遇到了害羞的光头奥特曼！！！">在巅峰赛遇到了害羞的光头奥特曼！！！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">鬼岛</span>
+                    <span class="bk-play">▶ 1095.7w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.douyin.com/ep4fO-ymJRo/" target="_blank" rel="noopener">
+            <div class="bk-rank">4</div>
+            <div class="bk-body">
+                <div class="bk-title" title="相信光的人，本身就是光啊！">相信光的人，本身就是光啊！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">lufee</span>
+                    <span class="bk-play">▶ 845.9w</span>
+                </div>
+            </div>
+        </a></div>
+    </div>
+    <div class="bk-group">
+        <div class="bk-group-head"><span class="plat-badge" style="background:#FB7299">B站</span><span class="bk-group-count">13 条爆款</span></div>
+        <div class="bk-grid">
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1sgKn6UE91/?share_source=copy_web&vd_source=2b6b74bebd7fd2c1729af73bb180e9fb" target="_blank" rel="noopener">
+            <div class="bk-rank">1</div>
+            <div class="bk-body">
+                <div class="bk-title" title="这两天怎么遍地迪迦 ！？">这两天怎么遍地迪迦 ！？</div>
+                <div class="bk-meta">
+                    <span class="bk-author">啾啾太难辣</span>
+                    <span class="bk-play">▶ 445.8w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1YFKw6kEUt" target="_blank" rel="noopener">
+            <div class="bk-rank">2</div>
+            <div class="bk-body">
+                <div class="bk-title" title="我真得掏出神光棒控制你们了">我真得掏出神光棒控制你们了</div>
+                <div class="bk-meta">
+                    <span class="bk-author">流夜</span>
+                    <span class="bk-play">▶ 286.8w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1cVKz6bEGn" target="_blank" rel="noopener">
+            <div class="bk-rank">3</div>
+            <div class="bk-body">
+                <div class="bk-title" title="一不小心捅进奥特曼窝了">一不小心捅进奥特曼窝了</div>
+                <div class="bk-meta">
+                    <span class="bk-author">佐悠-Leisurely</span>
+                    <span class="bk-play">▶ 258.7w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://b23.tv/k4lsKz9" target="_blank" rel="noopener">
+            <div class="bk-rank">4</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦皮肤上线后现状…">迪迦皮肤上线后现状…</div>
+                <div class="bk-meta">
+                    <span class="bk-author">公爵</span>
+                    <span class="bk-play">▶ 207.8w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1HGKE6zEaF/" target="_blank" rel="noopener">
+            <div class="bk-rank">5</div>
+            <div class="bk-body">
+                <div class="bk-title" title="相信光的人，本身就是光啊！">相信光的人，本身就是光啊！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">lufee</span>
+                    <span class="bk-play">▶ 157.0w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1XxKN6HEmv" target="_blank" rel="noopener">
+            <div class="bk-rank">6</div>
+            <div class="bk-body">
+                <div class="bk-title" title="你相信光吗">你相信光吗</div>
+                <div class="bk-meta">
+                    <span class="bk-author">在下易某很细</span>
+                    <span class="bk-play">▶ 150.5w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV14JK66VEdT" target="_blank" rel="noopener">
+            <div class="bk-rank">7</div>
+            <div class="bk-body">
+                <div class="bk-title" title="奥特曼有点终极技能，也是很正常的吧（视频仅娱乐，请勿模仿）">奥特曼有点终极技能，也是很正常的吧（视频仅娱乐，请勿模仿）</div>
+                <div class="bk-meta">
+                    <span class="bk-author">丫丫呀-干货教学</span>
+                    <span class="bk-play">▶ 73.0w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://b23.tv/q5nuRx7" target="_blank" rel="noopener">
+            <div class="bk-rank">8</div>
+            <div class="bk-body">
+                <div class="bk-title" title="在巅峰赛遇到了害羞的光头奥特曼！！！">在巅峰赛遇到了害羞的光头奥特曼！！！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">鬼岛</span>
+                    <span class="bk-play">▶ 71.4w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV13XKM6hEBw/" target="_blank" rel="noopener">
+            <div class="bk-rank">9</div>
+            <div class="bk-body">
+                <div class="bk-title" title="闪耀迪迦做出来了！墨子迪迦联动空降国服！">闪耀迪迦做出来了！墨子迪迦联动空降国服！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">猫萌</span>
+                    <span class="bk-play">▶ 63.5w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://b23.tv/iLvPXmo" target="_blank" rel="noopener">
+            <div class="bk-rank">10</div>
+            <div class="bk-body">
+                <div class="bk-title" title="发育路墨子加虞姬，对面越折磨我们越快乐嘿嘿！">发育路墨子加虞姬，对面越折磨我们越快乐嘿嘿！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">贴贴</span>
+                    <span class="bk-play">▶ 61.5w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://b23.tv/sZDXX4e" target="_blank" rel="noopener">
+            <div class="bk-rank">11</div>
+            <div class="bk-body">
+                <div class="bk-title" title="我要是平a穿插普工 那你不炸了吗">我要是平a穿插普工 那你不炸了吗</div>
+                <div class="bk-meta">
+                    <span class="bk-author">阿瞒</span>
+                    <span class="bk-play">▶ 61.1w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV15zKm6CE2C/?share_source=copy_web&vd_source=8653bf5b1f6ab4b34c718df6cb25e61e" target="_blank" rel="noopener">
+            <div class="bk-rank">12</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦给我玩魔怔了，孩子们">迪迦给我玩魔怔了，孩子们</div>
+                <div class="bk-meta">
+                    <span class="bk-author">冲杯咖啡</span>
+                    <span class="bk-play">▶ 56.6w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.bilibili.com/video/BV1xWKM6nEmz" target="_blank" rel="noopener">
+            <div class="bk-rank">13</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦到国服居然有特效优化？史上最还原的皮肤！">迪迦到国服居然有特效优化？史上最还原的皮肤！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">及格格</span>
+                    <span class="bk-play">▶ 50.4w</span>
+                </div>
+            </div>
+        </a></div>
+    </div>
+    <div class="bk-group">
+        <div class="bk-group-head"><span class="plat-badge" style="background:#FF6A00">快手</span><span class="bk-group-count">7 条爆款</span></div>
+        <div class="bk-grid">
+        <a class="bk-item" href="https://www.kuaishou.com/f/X6hEsUbZ9Nk51H2" target="_blank" rel="noopener">
+            <div class="bk-rank">1</div>
+            <div class="bk-body">
+                <div class="bk-title" title="相信光的人，本身就是光啊！">相信光的人，本身就是光啊！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">lufee</span>
+                    <span class="bk-play">▶ 616.5w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.kuaishou.com/JpR2D5IF" target="_blank" rel="noopener">
+            <div class="bk-rank">2</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦皮肤上线后现状…">迪迦皮肤上线后现状…</div>
+                <div class="bk-meta">
+                    <span class="bk-author">公爵</span>
+                    <span class="bk-play">▶ 603.8w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.kuaishou.com/f/X2WUhvWetVRZ1eL" target="_blank" rel="noopener">
+            <div class="bk-rank">3</div>
+            <div class="bk-body">
+                <div class="bk-title" title="迪迦给我玩魔怔了，孩子们">迪迦给我玩魔怔了，孩子们</div>
+                <div class="bk-meta">
+                    <span class="bk-author">冲杯咖啡</span>
+                    <span class="bk-play">▶ 600.2w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.kuaishou.com/nYfvZD4H " target="_blank" rel="noopener">
+            <div class="bk-rank">4</div>
+            <div class="bk-body">
+                <div class="bk-title" title="在巅峰赛遇到了害羞的光头奥特曼！！！">在巅峰赛遇到了害羞的光头奥特曼！！！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">鬼岛</span>
+                    <span class="bk-play">▶ 528.2w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.kuaishou.com/KZALQiEZ" target="_blank" rel="noopener">
+            <div class="bk-rank">5</div>
+            <div class="bk-body">
+                <div class="bk-title" title="闪耀迪迦做出来了！墨子迪迦联动空降国服！">闪耀迪迦做出来了！墨子迪迦联动空降国服！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">猫萌</span>
+                    <span class="bk-play">▶ 518.3w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://www.kuaishou.com/f/X-9EB9rqlVx2jUKr" target="_blank" rel="noopener">
+            <div class="bk-rank">6</div>
+            <div class="bk-body">
+                <div class="bk-title" title="这两天怎么遍地迪迦 ！？">这两天怎么遍地迪迦 ！？</div>
+                <div class="bk-meta">
+                    <span class="bk-author">啾啾太难辣</span>
+                    <span class="bk-play">▶ 340.8w</span>
+                </div>
+            </div>
+        </a>
+        <a class="bk-item" href="https://v.kuaishou.com/KWpnw8fX" target="_blank" rel="noopener">
+            <div class="bk-rank">7</div>
+            <div class="bk-body">
+                <div class="bk-title" title="发育路墨子加虞姬，对面越折磨我们越快乐嘿嘿！">发育路墨子加虞姬，对面越折磨我们越快乐嘿嘿！</div>
+                <div class="bk-meta">
+                    <span class="bk-author">贴贴</span>
+                    <span class="bk-play">▶ 209.7w</span>
+                </div>
+            </div>
+        </a></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><div class="sec-num">02</div><h2>作者明细</h2></div>
+    <div class="table-card">
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="搜索作者名称...">
+        </div>
+        <div class="filter-tags" id="filterTags">
+          <button class="active" data-plat="all">全部</button>
+          <button data-plat="抖音">抖音</button>
+          <button data-plat="快手">快手</button>
+          <button data-plat="B站">B站</button>
+          <button data-plat="小红书">小红书</button>
+          <button data-plat="视频号">视频号</button>
+        </div>
+      </div>
+      <table id="authorTable">
+        <thead>
+          <tr>
+            <th>排名</th><th>作者名称</th><th>发布平台</th><th>总播放</th><th>含税服务费</th><th>CPM</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+    <tr>
+        <td class="rank-cell">1</td>
+        <td class="name-cell">公爵</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">2923.9w</td>
+        <td class="num-cell">¥55,000</td>
+        <td class="num-cell cpm-cell">1.88</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">2</td>
+        <td class="name-cell">猫萌</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">2614.5w</td>
+        <td class="num-cell">¥113,203</td>
+        <td class="num-cell cpm-cell">4.33</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">3</td>
+        <td class="name-cell">鬼岛</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">1727.3w</td>
+        <td class="num-cell">¥130,845</td>
+        <td class="num-cell cpm-cell">7.58</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">4</td>
+        <td class="name-cell">lufee</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">1651.4w</td>
+        <td class="num-cell">¥96,800</td>
+        <td class="num-cell cpm-cell">5.86</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">5</td>
+        <td class="name-cell">啾啾太难辣</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">1353.3w</td>
+        <td class="num-cell">¥46,860</td>
+        <td class="num-cell cpm-cell">3.46</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">6</td>
+        <td class="name-cell">杆哥（国服芈月）</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">846.1w</td>
+        <td class="num-cell">¥55,707</td>
+        <td class="num-cell cpm-cell">6.58</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">7</td>
+        <td class="name-cell">墨小仟</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">817.1w</td>
+        <td class="num-cell">¥13,992</td>
+        <td class="num-cell cpm-cell">1.71</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">8</td>
+        <td class="name-cell">冲杯咖啡</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">796.1w</td>
+        <td class="num-cell">¥61,600</td>
+        <td class="num-cell cpm-cell">7.74</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">9</td>
+        <td class="name-cell">玖酱</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">795.5w</td>
+        <td class="num-cell">¥34,633</td>
+        <td class="num-cell cpm-cell">4.35</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">10</td>
+        <td class="name-cell">苏木</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">795.3w</td>
+        <td class="num-cell">¥11,660</td>
+        <td class="num-cell cpm-cell">1.47</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">11</td>
+        <td class="name-cell">冒牌军师</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">733.7w</td>
+        <td class="num-cell">¥113,203</td>
+        <td class="num-cell cpm-cell">15.43</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">12</td>
+        <td class="name-cell">佐悠-Leisurely</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span></td>
+        <td class="num-cell">501.1w</td>
+        <td class="num-cell">¥57,722</td>
+        <td class="num-cell cpm-cell">11.52</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">13</td>
+        <td class="name-cell">贴贴</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">436.8w</td>
+        <td class="num-cell">¥34,980</td>
+        <td class="num-cell cpm-cell">8.01</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">14</td>
+        <td class="name-cell">流夜</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">396.5w</td>
+        <td class="num-cell">¥14,630</td>
+        <td class="num-cell cpm-cell">3.69</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">15</td>
+        <td class="name-cell">九临（不是90）</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">342.3w</td>
+        <td class="num-cell">¥16,802</td>
+        <td class="num-cell cpm-cell">4.91</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">16</td>
+        <td class="name-cell">丫丫呀-干货教学</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">303.7w</td>
+        <td class="num-cell">¥10,494</td>
+        <td class="num-cell cpm-cell">3.46</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">17</td>
+        <td class="name-cell">阿瞒</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">248.7w</td>
+        <td class="num-cell">¥40,405</td>
+        <td class="num-cell cpm-cell">16.24</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">18</td>
+        <td class="name-cell">及格格</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">222.8w</td>
+        <td class="num-cell">¥40,405</td>
+        <td class="num-cell cpm-cell">18.14</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">19</td>
+        <td class="name-cell">牙膏光信酱</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">197.0w</td>
+        <td class="num-cell">¥76,073</td>
+        <td class="num-cell cpm-cell">38.62</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">20</td>
+        <td class="name-cell">杨道理不吵架</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#888">微博</span></td>
+        <td class="num-cell">172.9w</td>
+        <td class="num-cell">¥29,150</td>
+        <td class="num-cell cpm-cell">16.86</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">21</td>
+        <td class="name-cell">齐鹏鹏</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span><span class="mini-tag" style="background:#888">微博</span></td>
+        <td class="num-cell">166.8w</td>
+        <td class="num-cell">¥26,942</td>
+        <td class="num-cell cpm-cell">16.15</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">22</td>
+        <td class="name-cell">蓝玄</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">163.7w</td>
+        <td class="num-cell">¥43,869</td>
+        <td class="num-cell cpm-cell">26.79</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">23</td>
+        <td class="name-cell">在下易某很细</td>
+        <td><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#161823">抖音</span></td>
+        <td class="num-cell">154.3w</td>
+        <td class="num-cell">¥43,869</td>
+        <td class="num-cell cpm-cell">28.42</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">24</td>
+        <td class="name-cell">二锅头</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">152.7w</td>
+        <td class="num-cell">¥31,862</td>
+        <td class="num-cell cpm-cell">20.86</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">25</td>
+        <td class="name-cell">乐崽</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">125.5w</td>
+        <td class="num-cell">¥34,650</td>
+        <td class="num-cell cpm-cell">27.61</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">26</td>
+        <td class="name-cell">人鱼菌</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">125.5w</td>
+        <td class="num-cell">¥19,432</td>
+        <td class="num-cell cpm-cell">15.49</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">27</td>
+        <td class="name-cell">公瑾干货教学</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">124.6w</td>
+        <td class="num-cell">¥14,716</td>
+        <td class="num-cell cpm-cell">11.81</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">28</td>
+        <td class="name-cell">叫我肘子哇</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">113.1w</td>
+        <td class="num-cell">¥23,320</td>
+        <td class="num-cell cpm-cell">20.62</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">29</td>
+        <td class="name-cell">清严君</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">83.6w</td>
+        <td class="num-cell">¥23,320</td>
+        <td class="num-cell cpm-cell">27.88</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">30</td>
+        <td class="name-cell">王者马尚送（女生训练营）</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span></td>
+        <td class="num-cell">40.8w</td>
+        <td class="num-cell">¥5,830</td>
+        <td class="num-cell cpm-cell">14.30</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">31</td>
+        <td class="name-cell">益达兄弟辅助教学</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">31.9w</td>
+        <td class="num-cell">¥11,313</td>
+        <td class="num-cell cpm-cell">35.43</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">32</td>
+        <td class="name-cell">长夜</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">31.4w</td>
+        <td class="num-cell">¥8,162</td>
+        <td class="num-cell cpm-cell">26.00</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">33</td>
+        <td class="name-cell">余77</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">24.7w</td>
+        <td class="num-cell">¥6,996</td>
+        <td class="num-cell cpm-cell">28.33</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">34</td>
+        <td class="name-cell">脑洞君</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span><span class="mini-tag" style="background:#07C160">视频号</span></td>
+        <td class="num-cell">23.6w</td>
+        <td class="num-cell">¥75,900</td>
+        <td class="num-cell cpm-cell">321.34</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">35</td>
+        <td class="name-cell">鱼笙（中路教学）</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">10.0w</td>
+        <td class="num-cell">¥6,996</td>
+        <td class="num-cell cpm-cell">70.02</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">36</td>
+        <td class="name-cell">梅德没姐夫</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FB7299">B站</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">9.9w</td>
+        <td class="num-cell">¥6,996</td>
+        <td class="num-cell cpm-cell">70.85</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">37</td>
+        <td class="name-cell">王权</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">5.3w</td>
+        <td class="num-cell">¥3,498</td>
+        <td class="num-cell cpm-cell">66.00</td>
+    </tr>
+    <tr>
+        <td class="rank-cell">38</td>
+        <td class="name-cell">政孝女</td>
+        <td><span class="mini-tag" style="background:#161823">抖音</span><span class="mini-tag" style="background:#FF6A00">快手</span><span class="mini-tag" style="background:#FF2442">小红书</span></td>
+        <td class="num-cell">1.9w</td>
+        <td class="num-cell">¥466</td>
+        <td class="num-cell cpm-cell">23.96</td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">数据来源：工作簿1.xlsx · 奥特曼节点萤火商单数据</div>
+</div>
+
+<script>
+(function(){
+  const rows = Array.from(document.querySelectorAll('#authorTable tbody tr'));
+  const searchInput = document.getElementById('searchInput');
+  const filterBtns = document.querySelectorAll('#filterTags button');
+  let currentPlat = 'all';
+  let currentKeyword = '';
+
+  function applyFilter() {
+    rows.forEach(row => {
+      const name = row.querySelector('.name-cell').textContent;
+      const plats = Array.from(row.querySelectorAll('.mini-tag')).map(t => t.textContent);
+      const matchKeyword = !currentKeyword || name.includes(currentKeyword);
+      const matchPlat = currentPlat === 'all' || plats.includes(currentPlat);
+      row.style.display = (matchKeyword && matchPlat) ? '' : 'none';
+    });
+  }
+
+  searchInput.addEventListener('input', e => {
+    currentKeyword = e.target.value.trim();
+    applyFilter();
+  });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPlat = btn.dataset.plat;
+      applyFilter();
+    });
+  });
+})();
+</script>
+</body>
+</html>
